@@ -1,0 +1,29 @@
+# BOSSINI’S EMERGENCY KIT — versione italiana
+
+## Contenuto
+- Interfaccia in italiano, ottimizzata per smartphone.
+- Modello 3D GLB già inserito in `assets/bossini.glb`, ruotabile con mouse e touchscreen.
+- Percorso di 30 tappe dal 24 dicembre 2026 al 22 gennaio 2027 (fuso orario Italia).
+- Per ogni giornata si sceglie un solo contenuto: frase, audio oppure video.
+- Pannello di amministrazione con password modificabile.
+- Audio/video salvati in IndexedDB del browser.
+
+## Password iniziali demo
+- Codice di accesso: `TOMMASO-2026`
+- Password amministratore: `BossiniAdmin2026!`
+
+Cambiale in `app.js` prima di utilizzare la demo.
+
+## Avvio
+Apri `index.html` con un server locale (consigliato VS Code + Live Server) oppure carica tutti i file nella root di un repository GitHub e attiva GitHub Pages.
+
+## Attenzione: limiti della versione statica
+Questa è una demo front-end. Le password sono nel JavaScript pubblico e NON costituiscono una protezione reale. I contenuti e i file caricati sono salvati nel browser usato per l'amministrazione: non vengono sincronizzati con il telefono del destinatario e possono andare persi cancellando i dati del browser.
+
+Prima di condividere il link con Tommaso occorre collegare un backend (ad esempio Supabase) per:
+1. autenticazione sicura del destinatario e dell'amministratore;
+2. salvataggio condiviso delle 30 tappe;
+3. archivio cloud per audio e video;
+4. regole server-side che impediscano di leggere le tappe non ancora sbloccate.
+
+Non inserire password reali o segreti nel repository GitHub.

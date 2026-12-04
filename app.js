@@ -1,97 +1,89 @@
+// BOSSINI'S EMERGENCY KIT — versione dimostrativa locale
+// Cambia le password in questo file prima di usare la demo.
+// ATTENZIONE: le password nel frontend NON sono sicure per un sito pubblico.
+// Per la pubblicazione definitiva serve autenticazione lato server.
+const ACCESS_CODE = "TOMMASO-2026";
+const DEFAULT_ADMIN_PASSWORD = "BossiniAdmin2026!";
 const START = new Date("2026-12-24T00:00:00+01:00");
-const TOTAL_DAYS = 30;
-const ACCESS_CODE = "CAMBIA-QUESTO-CODICE"; // Demo only. Do not use as secure production authentication.
+const DAYS = 30;
 const $ = (id) => document.getElementById(id);
-const gate = $("gate"), experience = $("experience");
-const storeKey = "bossinis-emergency-kit-content-v1";
-let content = loadContent();
+let contents = JSON.parse(localStorage.getItem("bek_contents") || "{}");
+let adminPassword = localStorage.getItem("bek_admin_password") || DEFAULT_ADMIN_PASSWORD;
+let activeDay = 1;
+let mediaDb;
 
-function loadContent(){ try{return JSON.parse(localStorage.getItem(storeKey)||"{}")}catch{return {}} }
-function saveContent(){ localStorage.setItem(storeKey, JSON.stringify(content)); }
-function unlockedDays(now=new Date()){
-  const elapsed = Math.floor((now.getTime()-START.getTime())/86400000)+1;
-  return Math.max(0,Math.min(TOTAL_DAYS,elapsed));
+function openModal(id){$(id).classList.remove("hidden")}
+function closeModal(id){$(id).classList.add("hidden")}
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>closeModal(b.dataset.close)));
+$("adminOpen").addEventListener("click",()=>{openModal("adminModal");$("adminLogin").classList.remove("hidden");$("adminPanel").classList.add("hidden")});
+$("enterButton").addEventListener("click",()=>openModal("accessModal"));
+$("accessForm").addEventListener("submit",e=>{e.preventDefault();if($("accessCode").value===ACCESS_CODE){closeModal("accessModal");$("intro").classList.add("hidden");$("kit").classList.remove("hidden");renderDays();updateCountdown();}else{$("accessError").textContent="Codice non corretto. Riprova."}});
+$("adminLoginForm").addEventListener("submit",e=>{e.preventDefault();if($("adminPassword").value===adminPassword){$("adminLogin").classList.add("hidden");$("adminPanel").classList.remove("hidden");fillDaySelect();loadEditor()}else{$("adminError").textContent="Password amministratore non corretta."}});
+$("adminLogout").addEventListener("click",()=>{ $("adminPanel").classList.add("hidden");$("adminLogin").classList.remove("hidden");$("adminPassword").value="";});
+$("changeAdminPassword").addEventListener("click",()=>{const p=$("newAdminPassword").value;if(p.length<8){$("saveStatus").textContent="La password deve contenere almeno 8 caratteri.";return;}adminPassword=p;localStorage.setItem("bek_admin_password",p);$("newAdminPassword").value="";$("saveStatus").textContent="Password aggiornata su questo browser."});
+$("contentType").addEventListener("change",toggleFields);
+$("daySelect").addEventListener("change",()=>{activeDay=Number($("daySelect").value);loadEditor()});
+$("saveDay").addEventListener("click",saveDay);
+$("deleteDay").addEventListener("click",deleteDay);
+
+function dayDate(n){return new Date(START.getTime()+(n-1)*86400000)}
+function isUnlocked(n){return Date.now()>=dayDate(n).getTime()}
+function dateLabel(n){return dayDate(n).toLocaleDateString("it-IT",{day:"2-digit",month:"short"})}
+function renderDays(){
+ const grid=$("daysGrid");grid.innerHTML="";
+ let unlocked=0;
+ for(let n=1;n<=DAYS;n++){
+  const ok=isUnlocked(n);if(ok)unlocked++;
+  const data=contents[n];
+  const b=document.createElement("button");b.className="day-card "+(ok?"unlocked":"locked");
+  b.innerHTML=`<span class="day-num">${String(n).padStart(2,"0")}</span><small>${dateLabel(n).toUpperCase()} · ${ok?(data?labelType(data.type):"DISPONIBILE"):"BLOCCATA"}</small>`;
+  b.disabled=!ok;b.addEventListener("click",()=>showDay(n));grid.appendChild(b);
+ }
+ $("unlockedCount").textContent=unlocked;
 }
-function unlockDate(day){ return new Date(START.getTime()+(day-1)*86400000); }
-function fmt(n){return String(n).padStart(2,"0")}
-function dayData(day){return content[String(day)]||{}}
-
-$("access-form").addEventListener("submit",e=>{
-  e.preventDefault();
-  const code=$("access-code").value.trim();
-  if(code===ACCESS_CODE){
-    sessionStorage.setItem("bek-access","1"); showExperience();
-  } else {$("access-error").textContent="Codice non valido. Riprova."; $("access-code").select();}
-});
-function showExperience(){
-  gate.classList.add("hidden"); experience.classList.remove("hidden");
-  renderJourney(); renderDay(); updateCountdown();
-  if(!window.bekTimer) window.bekTimer=setInterval(()=>{updateCountdown();renderDay();},1000);
+function labelType(t){return ({quote:"FRASE",audio:"AUDIO",video:"VIDEO"})[t]||"CONTENUTO"}
+function showDay(n){
+ document.querySelectorAll(".day-card").forEach((el,i)=>el.classList.toggle("selected",i===n-1));
+ const box=$("dayDetail");box.classList.remove("hidden");
+ const d=contents[n];if(!d){box.innerHTML=`<h3>Giorno ${n} · ${dateLabel(n)}</h3><p>Questa tappa è aperta. La sorpresa non è ancora stata inserita.</p>`;box.scrollIntoView({behavior:"smooth",block:"nearest"});return;}
+ let body="";
+ if(d.type==="quote")body=`<div class="quote">“${escapeHtml(d.text||"")}”</div>${d.author?`<div class="author">${escapeHtml(d.author)}</div>`:""}`;
+ else if(d.type==="audio")body=`<p class="media-title">${escapeHtml(d.title||"Audio del giorno")}</p><audio controls src="${d.url}"></audio>`;
+ else body=`<p class="media-title">${escapeHtml(d.title||"Video del giorno")}</p><video controls playsinline src="${d.url}"></video>`;
+ box.innerHTML=`<div class="eyebrow">TAPPA ${String(n).padStart(2,"0")}</div><h3>${dateLabel(n)} · ${labelType(d.type)}</h3>${body}`;
+ box.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
-if(sessionStorage.getItem("bek-access")==="1") showExperience();
-
 function updateCountdown(){
-  const now=new Date(), unlocked=unlockedDays(now);
-  const next=unlocked>=TOTAL_DAYS?null:unlockDate(unlocked+1);
-  const target=unlocked===0?START:next;
-  if(!target){$("countdown-label").textContent="ALL CHAPTERS UNLOCKED";["cd-days","cd-hours","cd-minutes","cd-seconds"].forEach(id=>$(id).textContent="00");}
-  else{
-    $("countdown-label").textContent=unlocked===0?"THE JOURNEY BEGINS IN":"NEXT CHAPTER IN";
-    let ms=Math.max(0,target-now);
-    const d=Math.floor(ms/86400000);ms%=86400000;const h=Math.floor(ms/3600000);ms%=3600000;const m=Math.floor(ms/60000);const s=Math.floor(ms%60000/1000);
-    $("cd-days").textContent=fmt(d);$("cd-hours").textContent=fmt(h);$("cd-minutes").textContent=fmt(m);$("cd-seconds").textContent=fmt(s);
-  }
-  $("unlocked-count").textContent=`${unlocked} / ${TOTAL_DAYS} UNLOCKED`;
-  $("journey-progress").style.width=`${unlocked/TOTAL_DAYS*100}%`;
+ const now=Date.now();let next=1;while(next<=DAYS&&isUnlocked(next))next++;
+ if(next>DAYS){$("countdown").textContent="PERCORSO COMPLETATO";$("countdownLabel").textContent="Hai raggiunto l'ultima tappa.";return;}
+ const diff=Math.max(0,dayDate(next).getTime()-now);const h=Math.floor(diff/3600000),m=Math.floor(diff%3600000/60000),s=Math.floor(diff%60000/1000);
+ $("countdown").textContent=`${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+ $("countdownLabel").textContent=`La tappa ${next} si aprirà il ${dayDate(next).toLocaleDateString("it-IT",{day:"numeric",month:"long"})} alle 00:00.`;
 }
-function renderJourney(){
-  const grid=$("journey-grid");grid.innerHTML="";
-  const unlocked=unlockedDays();
-  for(let day=1;day<=TOTAL_DAYS;day++){
-    const btn=document.createElement("button");btn.className="journey-day "+(day<=unlocked?"done":"locked")+(day===unlocked?" active":"");
-    btn.type="button";btn.disabled=day>unlocked;
-    btn.innerHTML=`<span>${day<=unlocked?"AVAILABLE":"LOCKED"}</span><strong>${fmt(day)}</strong>`;
-    btn.addEventListener("click",()=>renderDay(day));grid.appendChild(btn);
-  }
+setInterval(updateCountdown,1000);
+function fillDaySelect(){const s=$("daySelect");s.innerHTML="";for(let n=1;n<=DAYS;n++){const o=document.createElement("option");o.value=n;o.textContent=`Giorno ${n} — ${dateLabel(n)}`;s.appendChild(o)}s.value=activeDay}
+function toggleFields(){const t=$("contentType").value;$("quoteFields").classList.toggle("hidden",t!=="quote");$("mediaFields").classList.toggle("hidden",t==="quote");$("mediaFile").accept=t==="audio"?"audio/*":"video/*";$("mediaLabel").textContent=t==="audio"?"Carica file audio":"Carica file video";}
+function loadEditor(){const d=contents[activeDay];$("contentType").value=d?.type||"quote";$("quoteText").value=d?.text||"";$("quoteAuthor").value=d?.author||"";$("mediaTitle").value=d?.title||"";$("mediaFile").value="";toggleFields();$("saveStatus").textContent=d?"Contenuto già presente per questa giornata.":"Nessun contenuto ancora inserito."}
+function saveContents(){localStorage.setItem("bek_contents",JSON.stringify(contents))}
+async function saveDay(){
+ const type=$("contentType").value;let d={type};
+ if(type==="quote"){d.text=$("quoteText").value.trim();d.author=$("quoteAuthor").value.trim();if(!d.text){$("saveStatus").textContent="Inserisci il testo della frase.";return;}}
+ else {const file=$("mediaFile").files[0];if(file){if(file.size>80*1024*1024){$("saveStatus").textContent="Il file supera il limite demo di 80 MB.";return;}d.url=await storeMedia(file);d.title=$("mediaTitle").value.trim()||file.name;d.fileName=file.name;}else if(contents[activeDay]?.type===type&&contents[activeDay].url){d=contents[activeDay];d.title=$("mediaTitle").value.trim()||d.title;}else{$("saveStatus").textContent="Seleziona un file audio o video.";return;}}
+ if(contents[activeDay]?.url&&contents[activeDay].url!==d.url)await deleteMedia(contents[activeDay].url);
+ contents[activeDay]=d;saveContents();$("saveStatus").textContent="Tappa salvata. È stato scelto un solo contenuto per questa giornata.";renderDays();
 }
-function renderDay(day=unlockedDays()){
-  if(day<1){$("today-number").textContent="DAY 01";$("quote-text").textContent="The first chapter is almost ready.";return;}
-  day=Math.min(day,TOTAL_DAYS);const d=dayData(day);
-  $("today-number").textContent=`DAY ${fmt(day)}`;
-  $("quote-text").textContent=d.quote||"Your quote will appear here.";
-  $("quote-author").textContent=d.author?`— ${d.author}`:"— THE KIT";
-  $("audio-title").textContent=d.audioTitle||"A sound for today.";
-  $("audio-note").textContent=d.audioNote||"Daily soundtrack";
-  const audio=$("audio-player");audio.pause();audio.src=d.audioUrl||"";audio.style.display=d.audioUrl?"block":"none";
-  $("video-title").textContent=d.videoTitle||"A moment worth replaying.";
-  $("video-note").textContent=d.videoNote||"Daily video";
-  const video=$("video-player");video.pause();video.src=d.videoUrl||"";video.style.display=d.videoUrl?"block":"none";
-}
-$("admin-open").addEventListener("click",()=>{
-  $("edit-day").innerHTML=Array.from({length:TOTAL_DAYS},(_,i)=>`<option value="${i+1}">Day ${fmt(i+1)}</option>`).join("");
-  loadEditor();$("admin-dialog").showModal();
-});
-$("edit-day").addEventListener("change",loadEditor);
-function loadEditor(){
-  const d=dayData(Number($("edit-day").value||1));
-  $("edit-quote").value=d.quote||"";$("edit-author").value=d.author||"";
-  $("edit-audio-title").value=d.audioTitle||"";$("edit-audio-note").value=d.audioNote||"";
-  $("edit-video-title").value=d.videoTitle||"";$("edit-video-note").value=d.videoNote||"";
-  $("edit-audio-file").value="";$("edit-video-file").value="";
-}
-function fileAsDataURL(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file);});}
-$("content-form").addEventListener("submit",async e=>{
-  e.preventDefault();const day=Number($("edit-day").value);const d=dayData(day);
-  d.quote=$("edit-quote").value.trim();d.author=$("edit-author").value.trim();
-  d.audioTitle=$("edit-audio-title").value.trim();d.audioNote=$("edit-audio-note").value.trim();
-  d.videoTitle=$("edit-video-title").value.trim();d.videoNote=$("edit-video-note").value.trim();
-  const af=$("edit-audio-file").files[0],vf=$("edit-video-file").files[0];
-  if(af)d.audioUrl=await fileAsDataURL(af);if(vf)d.videoUrl=await fileAsDataURL(vf);
-  content[String(day)]=d;
-  try{saveContent();renderDay(day);$("admin-dialog").close();alert("Contenuti salvati in questo browser.");}
-  catch(err){alert("File troppo grandi per il salvataggio locale. Configura lo storage indicato nel README.");}
-});
-$("export-data").addEventListener("click",()=>{
-  const blob=new Blob([JSON.stringify(content,null,2)],{type:"application/json"});
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="bossinis-content-backup.json";a.click();URL.revokeObjectURL(a.href);
-});
+async function deleteDay(){const d=contents[activeDay];if(d?.url)await deleteMedia(d.url);delete contents[activeDay];saveContents();loadEditor();renderDays();$("saveStatus").textContent="Contenuto rimosso."}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+// Archivio file IndexedDB: evita di salvare file audio/video direttamente nel localStorage.
+function openMediaDb(){return new Promise((resolve,reject)=>{const req=indexedDB.open("bek_media",1);req.onupgradeneeded=()=>req.result.createObjectStore("files");req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+async function storeMedia(file){mediaDb=mediaDb||await openMediaDb();const id="media_"+Date.now()+"_"+Math.random().toString(36).slice(2);await new Promise((res,rej)=>{const tx=mediaDb.transaction("files","readwrite");tx.objectStore("files").put(file,id);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});return id}
+async function getMedia(id){mediaDb=mediaDb||await openMediaDb();return new Promise((res,rej)=>{const r=mediaDb.transaction("files").objectStore("files").get(id);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function deleteMedia(id){mediaDb=mediaDb||await openMediaDb();return new Promise(res=>{const tx=mediaDb.transaction("files","readwrite");tx.objectStore("files").delete(id);tx.oncomplete=res;tx.onerror=res})}
+// Rebuild local media URLs when showing a stored audio/video entry.
+const originalShowDay=showDay;
+showDay=async function(n){
+ const d=contents[n];if(d?.url&&d.url.startsWith("media_")){const file=await getMedia(d.url);if(file)d.url=URL.createObjectURL(file);}
+ originalShowDay(n);
+};
+toggleFields();

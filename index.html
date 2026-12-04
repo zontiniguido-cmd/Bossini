@@ -1,101 +1,89 @@
 <!doctype html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#08090b" />
-  <meta name="description" content="BOSSINI'S EMERGENCY KIT — A private 30-day experience." />
-  <title>BOSSINI'S EMERGENCY KIT</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08090b">
+  <title>BOSSINI’S EMERGENCY KIT</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
 </head>
 <body>
-  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
-  <main id="app">
-    <section id="gate" class="gate-screen">
-      <div class="brand-lockup">
-        <div class="brand-mark">TB</div>
-        <p class="eyebrow">A PRIVATE DIGITAL EXPERIENCE</p>
-        <h1>BOSSINI'S<br><span>EMERGENCY KIT</span></h1>
-        <p class="gate-subtitle">Thirty days. One experience.</p>
+  <div class="ambient"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Pagina iniziale"><span class="brand-mark">B</span><span>BOSSINI’S<br><small>EMERGENCY KIT</small></span></a>
+    <button id="adminOpen" class="icon-button" aria-label="Apri amministrazione" title="Amministrazione">⚙</button>
+  </header>
+
+  <main>
+    <section id="intro" class="hero">
+      <div class="eyebrow">EDIZIONE PERSONALE · 2026/27</div>
+      <h1>BOSSINI’S<br><span>EMERGENCY KIT</span></h1>
+      <p class="lead">Un piccolo kit di emergenza. Una sorpresa, ogni giorno.</p>
+      <div class="model-frame">
+        <model-viewer id="heroModel" src="./assets/bossini.glb" alt="Modello 3D personalizzato" camera-controls auto-rotate auto-rotate-delay="1200" rotation-per-second="18deg" shadow-intensity="1" exposure="1" environment-image="neutral" interaction-prompt="none">
+          <div slot="poster" class="model-loading">Caricamento del modello 3D…</div>
+        </model-viewer>
+        <div class="model-caption">MODELLO INTERATTIVO <span>·</span> RUOTA CON IL DITO O IL MOUSE</div>
       </div>
-      <form id="access-form" class="glass-panel access-panel">
-        <div class="panel-topline"><span>PRIVATE ACCESS</span><span class="status-dot"></span></div>
-        <label for="access-code">ACCESS CODE</label>
-        <input id="access-code" type="password" inputmode="text" autocomplete="off" placeholder="Enter your code" maxlength="64" required />
-        <p id="access-error" class="error-message" aria-live="polite"></p>
-        <button class="primary-button" type="submit">UNLOCK EXPERIENCE <span>↗</span></button>
-      </form>
-      <p class="signature">DESIGNED & DEVELOPED BY <strong>GUIDO ZONTINI</strong></p>
+      <button id="enterButton" class="primary-button">ENTRA NEL KIT <span>↗</span></button>
+      <div class="credit">IDEATO E REALIZZATO DA GUIDO ZONTINI</div>
     </section>
 
-    <section id="experience" class="experience hidden">
-      <header class="topbar">
-        <a class="mini-brand" href="#" aria-label="Home"><span class="mini-mark">TB</span><span>BOSSINI'S <i>EMERGENCY KIT</i></span></a>
-        <button id="admin-open" class="icon-button" aria-label="Apri gestione" title="Gestione">•••</button>
-      </header>
-      <section class="hero">
-        <div class="hero-copy">
-          <p class="eyebrow">YOUR PRIVATE 30-DAY EXPERIENCE</p>
-          <h2>THE DAILY<br><span>DROP.</span></h2>
-          <p class="hero-description">Un nuovo contenuto. Ogni giorno.<br>Il tuo percorso comincia qui.</p>
-        </div>
-        <div class="model-stage glass-panel" id="model-stage">
-          <div class="model-glow"></div>
-          <model-viewer id="player-model" class="player-model" src="assets/player-placeholder.glb"
-            camera-controls auto-rotate rotation-per-second="12deg" interaction-prompt="none"
-            shadow-intensity="0.7" exposure="1" environment-image="neutral"
-            alt="Modello 3D del giocatore">
-            <div slot="poster" class="model-fallback"><div class="fallback-ring"></div><span>3D PLAYER</span><small>MODELLO IN ARRIVO</small></div>
-          </model-viewer>
-          <div class="model-caption"><span>PLAYER MODEL</span><span>360° INTERACTIVE</span></div>
-        </div>
-      </section>
-
-      <section class="countdown-card glass-panel">
-        <div><p class="eyebrow">NEXT DAILY UNLOCK</p><h3 id="countdown-label">THE JOURNEY BEGINS IN</h3></div>
-        <div class="countdown" aria-live="off"><div><strong id="cd-days">00</strong><small>DAY</small></div><b>:</b><div><strong id="cd-hours">00</strong><small>HOUR</small></div><b>:</b><div><strong id="cd-minutes">00</strong><small>MIN</small></div><b>:</b><div><strong id="cd-seconds">00</strong><small>SEC</small></div></div>
-        <div class="progress-track"><span id="journey-progress"></span></div>
-        <div class="countdown-foot"><span id="unlocked-count">0 / 30 UNLOCKED</span><span>24 DEC 2026 — 22 JAN 2027</span></div>
-      </section>
-
-      <section class="daily-section">
-        <div class="section-heading"><div><p class="eyebrow">YOUR DAILY KIT</p><h3>Today's essentials.</h3></div><span id="today-number" class="day-index">DAY 01</span></div>
-        <div id="daily-content" class="content-grid">
-          <article class="content-card glass-panel quote-card"><div class="card-icon">01</div><p class="eyebrow">DAILY QUOTE</p><h4 id="quote-text">Your quote will appear here.</h4><p id="quote-author" class="muted">— THE KIT</p></article>
-          <article class="content-card glass-panel"><div class="card-icon">02</div><p class="eyebrow">SOUND OF THE DAY</p><h4 id="audio-title">A sound for today.</h4><audio id="audio-player" controls preload="none"></audio><p id="audio-note" class="muted">Daily soundtrack</p></article>
-          <article class="content-card glass-panel"><div class="card-icon">03</div><p class="eyebrow">VIDEO OF THE DAY</p><h4 id="video-title">A moment worth replaying.</h4><video id="video-player" controls playsinline preload="metadata"></video><p id="video-note" class="muted">Daily video</p></article>
-        </div>
-      </section>
-
-      <section class="journey-section">
-        <div class="section-heading"><div><p class="eyebrow">THE JOURNEY</p><h3>Thirty chapters.</h3></div><span class="muted">01 — 30</span></div>
-        <div id="journey-grid" class="journey-grid"></div>
-      </section>
-      <footer class="footer"><span>BOSSINI'S EMERGENCY KIT</span><span>AN EXPERIENCE BY GUIDO ZONTINI</span></footer>
+    <section id="kit" class="hidden">
+      <div class="section-head">
+        <div><div class="eyebrow">IL TUO PERCORSO</div><h2>30 giorni.<br><span>Una sorpresa alla volta.</span></h2></div>
+        <div class="counter"><strong id="unlockedCount">0</strong><small>/ 30</small></div>
+      </div>
+      <div class="countdown-card">
+        <div><div class="eyebrow">PROSSIMA TAPPA</div><strong id="countdown">—</strong><p id="countdownLabel">La prossima sorpresa si sta preparando.</p></div>
+        <div class="countdown-symbol">30<span>G</span></div>
+      </div>
+      <div class="days-heading"><h3>IL CALENDARIO</h3><span>24 DICEMBRE 2026 — 22 GENNAIO 2027</span></div>
+      <div id="daysGrid" class="days-grid"></div>
+      <div id="dayDetail" class="day-detail hidden"></div>
+      <footer>UN PROGETTO SPECIALE · GUIDO ZONTINI</footer>
     </section>
   </main>
 
-  <dialog id="admin-dialog" class="admin-dialog glass-panel">
-    <form method="dialog" class="dialog-head"><div><p class="eyebrow">CONTENT MANAGEMENT</p><h3>Manage the kit.</h3></div><button class="icon-button" aria-label="Chiudi">×</button></form>
-    <div class="admin-warning">Modalità dimostrativa: i contenuti inseriti qui vengono salvati in questo browser. Per una gestione condivisa e protetta da più dispositivi, configura il backend seguendo README.md.</div>
-    <form id="content-form" class="admin-form">
-      <label>Giorno<select id="edit-day"></select></label>
-      <label>Citazione<textarea id="edit-quote" rows="2" placeholder="Scrivi la citazione"></textarea></label>
-      <label>Autore<input id="edit-author" placeholder="Autore / attribuzione"></label>
-      <label>Titolo audio<input id="edit-audio-title" placeholder="Sound of the day"></label>
-      <label>File audio<input id="edit-audio-file" type="file" accept="audio/*"></label>
-      <label>Nota audio<input id="edit-audio-note" placeholder="Descrizione breve"></label>
-      <label>Titolo video<input id="edit-video-title" placeholder="Video of the day"></label>
-      <label>File video<input id="edit-video-file" type="file" accept="video/*"></label>
-      <label>Nota video<input id="edit-video-note" placeholder="Descrizione breve"></label>
-      <button class="primary-button" type="submit">SAVE DAY <span>↗</span></button>
-      <button id="export-data" class="secondary-button" type="button">EXPORT CONTENT BACKUP</button>
-    </form>
-  </dialog>
-  <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
-  <script src="app.js"></script>
+  <div id="accessModal" class="modal hidden">
+    <div class="modal-card">
+      <button class="close" data-close="accessModal">×</button>
+      <div class="eyebrow">ACCESSO RISERVATO</div>
+      <h2>Benvenuto nel kit.</h2>
+      <p>Inserisci il codice di accesso per continuare.</p>
+      <form id="accessForm"><input id="accessCode" type="password" placeholder="Codice di accesso" autocomplete="current-password" required><button class="primary-button" type="submit">ENTRA</button></form>
+      <p id="accessError" class="error"></p>
+    </div>
+  </div>
+
+  <div id="adminModal" class="modal hidden">
+    <div class="modal-card admin-card">
+      <button class="close" data-close="adminModal">×</button>
+      <div class="eyebrow">AREA RISERVATA</div>
+      <h2>Amministrazione</h2>
+      <div id="adminLogin">
+        <p>Accedi per gestire le 30 tappe.</p>
+        <form id="adminLoginForm"><input id="adminPassword" type="password" placeholder="Password amministratore" autocomplete="current-password" required><button class="primary-button" type="submit">ACCEDI</button></form>
+        <p id="adminError" class="error"></p>
+      </div>
+      <div id="adminPanel" class="hidden">
+        <p class="notice">Per ogni giornata scegli un solo contenuto obbligatorio: frase, audio oppure video. Puoi sostituirlo in qualsiasi momento.</p>
+        <label for="daySelect">Giornata</label><select id="daySelect"></select>
+        <label for="contentType">Tipo di contenuto</label>
+        <select id="contentType"><option value="quote">Frase del giorno</option><option value="audio">Audio del giorno</option><option value="video">Video del giorno</option></select>
+        <div id="quoteFields"><label for="quoteText">Testo della frase</label><textarea id="quoteText" rows="4" placeholder="Scrivi qui la frase…"></textarea><label for="quoteAuthor">Autore (facoltativo)</label><input id="quoteAuthor" placeholder="Autore"></div>
+        <div id="mediaFields" class="hidden"><label id="mediaLabel" for="mediaFile">Carica file audio o video</label><input id="mediaFile" type="file" accept="audio/*"><p class="hint">Il file viene salvato in questo browser. Per renderlo disponibile anche su altri dispositivi serve collegare un archivio cloud.</p><input id="mediaTitle" placeholder="Titolo del contenuto"></div>
+        <div class="admin-actions"><button id="saveDay" class="primary-button">SALVA TAPPA</button><button id="deleteDay" class="secondary-button">RIMUOVI CONTENUTO</button></div>
+        <p id="saveStatus" class="status"></p>
+        <div class="divider"></div>
+        <label for="newAdminPassword">Cambia password amministratore</label>
+        <input id="newAdminPassword" type="password" placeholder="Nuova password (almeno 8 caratteri)">
+        <button id="changeAdminPassword" class="secondary-button">AGGIORNA PASSWORD</button>
+        <button id="adminLogout" class="text-button">ESCI DALL’AMMINISTRAZIONE</button>
+      </div>
+    </div>
+  </div>
+  <script src="./app.js"></script>
 </body>
 </html>

@@ -27,3 +27,7 @@ Prima di condividere il link con Tommaso occorre collegare un backend (ad esempi
 4. regole server-side che impediscano di leggere le tappe non ancora sbloccate.
 
 Non inserire password reali o segreti nel repository GitHub.
+
+
+## Correzione caricamento 3D
+Questa revisione usa il CDN ufficiale Google di model-viewer versione 4.4.0, forza il precaricamento e mostra la percentuale/il motivo dell’eventuale errore. Il percorso del modello è `assets/bossini.glb`. Il file GLB pesa circa 34,5 MB: attendi il completamento del caricamento su GitHub e verifica maiuscole/minuscole nel percorso.

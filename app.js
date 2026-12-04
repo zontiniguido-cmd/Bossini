@@ -87,3 +87,30 @@ showDay=async function(n){
  originalShowDay(n);
 };
 toggleFields();
+
+
+// Diagnostica caricamento 3D
+const bossiniModel = document.getElementById('heroModel');
+const modelStatus = document.getElementById('modelStatus');
+if (bossiniModel && modelStatus) {
+  bossiniModel.addEventListener('progress', (event) => {
+    const pct = Math.round((event.detail.totalProgress || 0) * 100);
+    modelStatus.textContent = pct < 100 ? `Caricamento modello 3D: ${pct}%` : 'Elaborazione del modello 3D…';
+    modelStatus.classList.remove('error');
+  });
+  bossiniModel.addEventListener('load', () => {
+    modelStatus.textContent = 'Modello 3D caricato. Trascina per ruotarlo.';
+    modelStatus.classList.remove('error');
+  });
+  bossiniModel.addEventListener('error', (event) => {
+    modelStatus.textContent = `Impossibile caricare il modello 3D (${event.detail?.type || 'errore'}). Controlla che assets/bossini.glb sia presente nel repository e caricato integralmente.`;
+    modelStatus.classList.add('error');
+    console.error('Errore modello 3D:', event.detail);
+  });
+  setTimeout(() => {
+    if (!customElements.get('model-viewer')) {
+      modelStatus.textContent = 'Visualizzatore 3D non caricato: controlla la connessione o prova con Chrome/Safari aggiornato.';
+      modelStatus.classList.add('error');
+    }
+  }, 8000);
+}

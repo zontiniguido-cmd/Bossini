@@ -31,3 +31,7 @@ Non inserire password reali o segreti nel repository GitHub.
 
 ## Correzione caricamento 3D
 Questa revisione usa il CDN ufficiale Google di model-viewer versione 4.4.0, forza il precaricamento e mostra la percentuale/il motivo dell’eventuale errore. Il modello è nella stessa cartella principale di `index.html`: `bossini.glb`. Carica tutti i file direttamente nella root del branch `main`, senza creare la cartella `assets`. Il file GLB ottimizzato pesa circa 24.60 MB: attendi il completamento del caricamento su GitHub e verifica maiuscole/minuscole nel percorso.
+
+
+## Nuovo tipo di contenuto: Link YouTube / SoundCloud
+Nell'amministrazione, scegliendo "Link YouTube / SoundCloud", basta incollare il link normale del video o del brano. Viene mostrato con il lettore ufficiale, senza caricare file. Funziona solo con il sito pubblicato (https://), non aprendo index.html dal computer. Se l'autore cancella o rende privato il contenuto, smette di funzionare. Remix e mashup non ufficiali possono essere rimossi da SoundCloud in qualsiasi momento.

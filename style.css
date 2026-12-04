@@ -5,3 +5,5 @@
 @media(max-width:600px){.topbar{height:62px;padding:0 18px}main{padding:0 17px}.hero{padding-top:55px}.hero h1{letter-spacing:-1.8px}.model-frame model-viewer{height:310px}.section-head{padding-top:35px}.days-grid{grid-template-columns:repeat(3,1fr);gap:8px}.day-card{min-height:78px;padding:11px}.days-heading{align-items:flex-start;gap:12px;flex-direction:column}.countdown-card{padding:18px}.countdown-card strong{font-size:23px}.modal-card{padding:25px 20px}.admin-actions{grid-template-columns:1fr}.credit{font-size:8px}}
 
 .model-status{font-size:11px;color:#8f96a2;min-height:18px;margin-top:8px}.model-status.error{color:#ff9999}.model-frame model-viewer{touch-action:pan-y}
+
+.day-detail .embed{display:block;width:100%;border:0;border-radius:14px;margin-top:12px;background:#000}.day-detail .embed-youtube{aspect-ratio:16/9;height:auto;max-height:430px}.day-detail .embed-soundcloud{height:166px}.embed-open{display:inline-block;margin-top:14px;color:#aeb3bd;font-size:10px;letter-spacing:1.4px;font-weight:700;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.2);padding-bottom:3px}

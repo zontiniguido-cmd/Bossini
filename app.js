@@ -41,7 +41,7 @@ function renderDays(){
  }
  $("unlockedCount").textContent=unlocked;
 }
-function labelType(t){return ({quote:"FRASE",audio:"AUDIO",video:"VIDEO"})[t]||"CONTENUTO"}
+function labelType(t){return ({quote:"FRASE",audio:"AUDIO",video:"VIDEO",link:"LINK"})[t]||"CONTENUTO"}
 function showDay(n){
  document.querySelectorAll(".day-card").forEach((el,i)=>el.classList.toggle("selected",i===n-1));
  const box=$("dayDetail");box.classList.remove("hidden");
@@ -49,6 +49,7 @@ function showDay(n){
  let body="";
  if(d.type==="quote")body=`<div class="quote">“${escapeHtml(d.text||"")}”</div>${d.author?`<div class="author">${escapeHtml(d.author)}</div>`:""}`;
  else if(d.type==="audio")body=`<p class="media-title">${escapeHtml(d.title||"Audio del giorno")}</p><audio controls src="${d.url}"></audio>`;
+ else if(d.type==="link"&&d.embed)body=`<p class="media-title">${escapeHtml(d.title||(d.platform==="soundcloud"?"Brano del giorno":"Video del giorno"))}</p><iframe class="embed embed-${escapeHtml(d.platform||"")}" src="${escapeHtml(d.embed)}" title="${escapeHtml(d.title||"Contenuto del giorno")}" loading="lazy" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><a class="embed-open" href="${escapeHtml(d.link||"#")}" target="_blank" rel="noopener noreferrer">APRI SU ${d.platform==="soundcloud"?"SOUNDCLOUD":"YOUTUBE"} ↗</a>`;
  else body=`<p class="media-title">${escapeHtml(d.title||"Video del giorno")}</p><video controls playsinline src="${d.url}"></video>`;
  box.innerHTML=`<div class="eyebrow">TAPPA ${String(n).padStart(2,"0")}</div><h3>${dateLabel(n)} · ${labelType(d.type)}</h3>${body}`;
  box.scrollIntoView({behavior:"smooth",block:"nearest"});
@@ -62,17 +63,34 @@ function updateCountdown(){
 }
 setInterval(updateCountdown,1000);
 function fillDaySelect(){const s=$("daySelect");s.innerHTML="";for(let n=1;n<=DAYS;n++){const o=document.createElement("option");o.value=n;o.textContent=`Giorno ${n} — ${dateLabel(n)}`;s.appendChild(o)}s.value=activeDay}
-function toggleFields(){const t=$("contentType").value;$("quoteFields").classList.toggle("hidden",t!=="quote");$("mediaFields").classList.toggle("hidden",t==="quote");$("mediaFile").accept=t==="audio"?"audio/*":"video/*";$("mediaLabel").textContent=t==="audio"?"Carica file audio":"Carica file video";}
-function loadEditor(){const d=contents[activeDay];$("contentType").value=d?.type||"quote";$("quoteText").value=d?.text||"";$("quoteAuthor").value=d?.author||"";$("mediaTitle").value=d?.title||"";$("mediaFile").value="";toggleFields();$("saveStatus").textContent=d?"Contenuto già presente per questa giornata.":"Nessun contenuto ancora inserito."}
+function toggleFields(){const t=$("contentType").value;$("quoteFields").classList.toggle("hidden",t!=="quote");$("mediaFields").classList.toggle("hidden",t!=="audio"&&t!=="video");$("linkFields").classList.toggle("hidden",t!=="link");if(t==="audio"||t==="video"){$("mediaFile").accept=t==="audio"?"audio/*":"video/*";$("mediaLabel").textContent=t==="audio"?"Carica file audio":"Carica file video";}}
+function loadEditor(){const d=contents[activeDay];$("contentType").value=d?.type||"quote";$("quoteText").value=d?.text||"";$("quoteAuthor").value=d?.author||"";$("mediaTitle").value=d?.type==="link"?"":(d?.title||"");$("linkUrl").value=d?.type==="link"?(d.link||""):"";$("linkTitle").value=d?.type==="link"?(d.title||""):"";$("mediaFile").value="";toggleFields();$("saveStatus").textContent=d?"Contenuto già presente per questa giornata.":"Nessun contenuto ancora inserito."}
+function parseEmbed(raw){
+ let u;try{u=new URL(String(raw).trim())}catch(e){return null}
+ if(u.protocol!=="https:"&&u.protocol!=="http:")return null;
+ const h=u.hostname.toLowerCase().replace(/^(www|m)\./,"");
+ const okId=(x)=>/^[\w-]{11}$/.test(x||"");
+ if(h==="youtu.be"){const id=u.pathname.split("/")[1];if(okId(id))return{platform:"youtube",embed:`https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1`}}
+ if(h==="youtube.com"||h==="music.youtube.com"){
+  let id=u.pathname==="/watch"?u.searchParams.get("v"):null;
+  if(!id){const m=u.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]{11})/);id=m&&m[1]}
+  if(okId(id))return{platform:"youtube",embed:`https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1`}
+ }
+ if((h==="soundcloud.com"||h==="on.soundcloud.com")&&u.pathname.length>1){
+  return{platform:"soundcloud",embed:`https://w.soundcloud.com/player/?url=${encodeURIComponent(u.origin+u.pathname)}&color=%23c5c8ce&auto_play=false&hide_related=true&show_comments=false&show_reposts=false&visual=false`}
+ }
+ return null;
+}
 function saveContents(){localStorage.setItem("bek_contents",JSON.stringify(contents))}
 async function saveDay(){
  const type=$("contentType").value;let d={type};
  if(type==="quote"){d.text=$("quoteText").value.trim();d.author=$("quoteAuthor").value.trim();if(!d.text){$("saveStatus").textContent="Inserisci il testo della frase.";return;}}
+ else if(type==="link"){const link=$("linkUrl").value.trim();const p=parseEmbed(link);if(!p){$("saveStatus").textContent="Link non valido: incolla un link di YouTube o di SoundCloud.";return;}d.link=link;d.platform=p.platform;d.embed=p.embed;d.title=$("linkTitle").value.trim()||(p.platform==="soundcloud"?"Brano del giorno":"Video del giorno");}
  else {const file=$("mediaFile").files[0];if(file){if(file.size>80*1024*1024){$("saveStatus").textContent="Il file supera il limite demo di 80 MB.";return;}d.url=await storeMedia(file);d.title=$("mediaTitle").value.trim()||file.name;d.fileName=file.name;}else if(contents[activeDay]?.type===type&&contents[activeDay].url){d=contents[activeDay];d.title=$("mediaTitle").value.trim()||d.title;}else{$("saveStatus").textContent="Seleziona un file audio o video.";return;}}
- if(contents[activeDay]?.url&&contents[activeDay].url!==d.url)await deleteMedia(contents[activeDay].url);
+ if(contents[activeDay]?.url&&contents[activeDay].url!==d.url&&String(contents[activeDay].url).startsWith("media_"))await deleteMedia(contents[activeDay].url);
  contents[activeDay]=d;saveContents();$("saveStatus").textContent="Tappa salvata. È stato scelto un solo contenuto per questa giornata.";renderDays();
 }
-async function deleteDay(){const d=contents[activeDay];if(d?.url)await deleteMedia(d.url);delete contents[activeDay];saveContents();loadEditor();renderDays();$("saveStatus").textContent="Contenuto rimosso."}
+async function deleteDay(){const d=contents[activeDay];if(d?.url&&String(d.url).startsWith("media_"))await deleteMedia(d.url);delete contents[activeDay];saveContents();loadEditor();renderDays();$("saveStatus").textContent="Contenuto rimosso."}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 
 // Archivio file IndexedDB: evita di salvare file audio/video direttamente nel localStorage.

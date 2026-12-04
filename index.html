@@ -69,12 +69,13 @@
         <p id="adminError" class="error"></p>
       </div>
       <div id="adminPanel" class="hidden">
-        <p class="notice">Per ogni giornata scegli un solo contenuto obbligatorio: frase, audio oppure video. Puoi sostituirlo in qualsiasi momento.</p>
+        <p class="notice">Per ogni giornata scegli un solo contenuto obbligatorio: frase, audio, video oppure link YouTube/SoundCloud. Puoi sostituirlo in qualsiasi momento.</p>
         <label for="daySelect">Giornata</label><select id="daySelect"></select>
         <label for="contentType">Tipo di contenuto</label>
-        <select id="contentType"><option value="quote">Frase del giorno</option><option value="audio">Audio del giorno</option><option value="video">Video del giorno</option></select>
+        <select id="contentType"><option value="quote">Frase del giorno</option><option value="audio">Audio del giorno</option><option value="video">Video del giorno</option><option value="link">Link YouTube / SoundCloud</option></select>
         <div id="quoteFields"><label for="quoteText">Testo della frase</label><textarea id="quoteText" rows="4" placeholder="Scrivi qui la frase…"></textarea><label for="quoteAuthor">Autore (facoltativo)</label><input id="quoteAuthor" placeholder="Autore"></div>
         <div id="mediaFields" class="hidden"><label id="mediaLabel" for="mediaFile">Carica file audio o video</label><input id="mediaFile" type="file" accept="audio/*"><p class="hint">Il file viene salvato in questo browser. Per renderlo disponibile anche su altri dispositivi serve collegare un archivio cloud.</p><input id="mediaTitle" placeholder="Titolo del contenuto"></div>
+        <div id="linkFields" class="hidden"><label for="linkUrl">Link del video o del brano</label><input id="linkUrl" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=… oppure https://soundcloud.com/…"><p class="hint">Incolla il link normale di YouTube (anche youtu.be e Shorts) o di SoundCloud. Il contenuto viene mostrato con il lettore ufficiale: non serve caricare file. Funziona solo con il sito online (https), non aprendo i file dal computer.</p><input id="linkTitle" placeholder="Titolo del contenuto"></div>
         <div class="admin-actions"><button id="saveDay" class="primary-button">SALVA TAPPA</button><button id="deleteDay" class="secondary-button">RIMUOVI CONTENUTO</button></div>
         <p id="saveStatus" class="status"></p>
         <div class="divider"></div>

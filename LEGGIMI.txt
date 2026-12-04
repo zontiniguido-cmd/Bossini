@@ -2,7 +2,7 @@
 
 ## Contenuto
 - Interfaccia in italiano, ottimizzata per smartphone.
-- Modello 3D GLB già inserito in `assets/bossini.glb`, ruotabile con mouse e touchscreen.
+- Modello 3D GLB già inserito in `bossini.glb`, ruotabile con mouse e touchscreen.
 - Percorso di 30 tappe dal 24 dicembre 2026 al 22 gennaio 2027 (fuso orario Italia).
 - Per ogni giornata si sceglie un solo contenuto: frase, audio oppure video.
 - Pannello di amministrazione con password modificabile.
@@ -30,4 +30,4 @@ Non inserire password reali o segreti nel repository GitHub.
 
 
 ## Correzione caricamento 3D
-Questa revisione usa il CDN ufficiale Google di model-viewer versione 4.4.0, forza il precaricamento e mostra la percentuale/il motivo dell’eventuale errore. Il percorso del modello è `assets/bossini.glb`. Il file GLB pesa circa 34,5 MB: attendi il completamento del caricamento su GitHub e verifica maiuscole/minuscole nel percorso.
+Questa revisione usa il CDN ufficiale Google di model-viewer versione 4.4.0, forza il precaricamento e mostra la percentuale/il motivo dell’eventuale errore. Il modello è nella stessa cartella principale di `index.html`: `bossini.glb`. Carica tutti i file direttamente nella root del branch `main`, senza creare la cartella `assets`. Il file GLB ottimizzato pesa circa 24.60 MB: attendi il completamento del caricamento su GitHub e verifica maiuscole/minuscole nel percorso.

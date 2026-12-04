@@ -103,7 +103,7 @@ if (bossiniModel && modelStatus) {
     modelStatus.classList.remove('error');
   });
   bossiniModel.addEventListener('error', (event) => {
-    modelStatus.textContent = `Impossibile caricare il modello 3D (${event.detail?.type || 'errore'}). Controlla che assets/bossini.glb sia presente nel repository e caricato integralmente.`;
+    modelStatus.textContent = `Impossibile caricare il modello 3D (${event.detail?.type || 'errore'}). Controlla che bossini.glb sia presente nel repository e caricato integralmente.`;
     modelStatus.classList.add('error');
     console.error('Errore modello 3D:', event.detail);
   });

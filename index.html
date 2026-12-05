@@ -4,88 +4,59 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#08090b">
-  <title>BOSSINI’S EMERGENCY KIT</title>
+  <meta name="robots" content="noindex, nofollow">
+  <title>TOMMASO BOSSINI · Un video messaggio per Lei</title>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js"></script>
 </head>
 <body>
   <div class="ambient"></div>
   <header class="topbar">
-    <a class="brand" href="#" aria-label="Pagina iniziale"><span class="brand-mark">B</span><span>BOSSINI’S<br><small>EMERGENCY KIT</small></span></a>
-    <button id="adminOpen" class="icon-button" aria-label="Apri amministrazione" title="Amministrazione">⚙</button>
+    <a class="brand" href="#" aria-label="Pagina iniziale"><span class="brand-mark">B</span><span>TOMMASO<br><small>BOSSINI</small></span></a>
   </header>
 
   <main>
     <section id="intro" class="hero">
-      <div class="eyebrow">EDIZIONE PERSONALE · 2026/27</div>
-      <h1>BOSSINI’S<br><span>EMERGENCY KIT</span></h1>
-      <p class="lead">Un piccolo kit di emergenza. Una sorpresa, ogni giorno.</p>
+      <div class="eyebrow">MESSAGGIO RISERVATO · 2026/27</div>
+      <h1>TOMMASO<br><span>BOSSINI</span></h1>
+      <p class="lead">Abbiamo un video messaggio per Lei.</p>
       <div class="model-frame">
         <model-viewer id="heroModel" src="./bossini.glb" alt="Modello 3D personalizzato" camera-controls auto-rotate auto-rotate-delay="1200" rotation-per-second="18deg" shadow-intensity="1" exposure="1" environment-image="neutral" camera-orbit="0deg 75deg 110%" field-of-view="30deg" loading="eager" reveal="auto" touch-action="pan-y" interaction-prompt="none">
           <div slot="poster" class="model-loading">Caricamento del modello 3D…</div>
         </model-viewer>
         <div id="modelStatus" class="model-status" role="status">Preparazione del modello 3D…</div>
-        <div class="model-caption">MODELLO INTERATTIVO <span>·</span> RUOTA CON IL DITO O IL MOUSE</div>
+        <div class="model-caption">MODELLO INTERATTIVO <span>·</span> RUOTI CON IL DITO O IL MOUSE</div>
       </div>
-      <button id="enterButton" class="primary-button">ENTRA NEL KIT <span>↗</span></button>
+      <button id="enterButton" class="primary-button">GUARDI IL MESSAGGIO <span>↗</span></button>
       <div class="credit">IDEATO E REALIZZATO DA GUIDO ZONTINI</div>
     </section>
 
-    <section id="kit" class="hidden">
+    <section id="message" class="hidden">
       <div class="section-head">
-        <div><div class="eyebrow">IL TUO PERCORSO</div><h2>30 giorni.<br><span>Una sorpresa alla volta.</span></h2></div>
-        <div class="counter"><strong id="unlockedCount">0</strong><small>/ 30</small></div>
+        <div><div class="eyebrow">UN MESSAGGIO PER LEI</div><h2>Tommaso Bossini,<br><span>questo video è per Lei.</span></h2></div>
       </div>
-      <div class="countdown-card">
-        <div><div class="eyebrow">PROSSIMA TAPPA</div><strong id="countdown">—</strong><p id="countdownLabel">La prossima sorpresa si sta preparando.</p></div>
-        <div class="countdown-symbol">30<span>G</span></div>
+      <div class="video-card">
+        <video id="messageVideo" controls playsinline preload="metadata"></video>
       </div>
-      <div class="days-heading"><h3>IL CALENDARIO</h3><span>24 DICEMBRE 2026 — 22 GENNAIO 2027</span></div>
-      <div id="daysGrid" class="days-grid"></div>
-      <div id="dayDetail" class="day-detail hidden"></div>
       <footer>UN PROGETTO SPECIALE · GUIDO ZONTINI</footer>
     </section>
   </main>
 
   <div id="accessModal" class="modal hidden">
     <div class="modal-card">
-      <button class="close" data-close="accessModal">×</button>
+      <button class="close" data-close="accessModal" aria-label="Chiudi">×</button>
       <div class="eyebrow">ACCESSO RISERVATO</div>
-      <h2>Benvenuto nel kit.</h2>
-      <p>Inserisci il codice di accesso per continuare.</p>
-      <form id="accessForm"><input id="accessCode" type="password" placeholder="Codice di accesso" autocomplete="current-password" required><button class="primary-button" type="submit">ENTRA</button></form>
-      <p id="accessError" class="error"></p>
+      <h2>Benvenuto, Tommaso.</h2>
+      <p>Inserisca la password per vedere il video messaggio.</p>
+      <form id="accessForm">
+        <input id="accessCode" type="password" placeholder="Password" autocomplete="current-password" required>
+        <button id="accessSubmit" class="primary-button" type="submit">ENTRA</button>
+      </form>
+      <p id="accessStatus" class="status" role="status"></p>
+      <p id="accessError" class="error" role="alert"></p>
     </div>
   </div>
 
-  <div id="adminModal" class="modal hidden">
-    <div class="modal-card admin-card">
-      <button class="close" data-close="adminModal">×</button>
-      <div class="eyebrow">AREA RISERVATA</div>
-      <h2>Amministrazione</h2>
-      <div id="adminLogin">
-        <p>Accedi per gestire le 30 tappe.</p>
-        <form id="adminLoginForm"><input id="adminPassword" type="password" placeholder="Password amministratore" autocomplete="current-password" required><button class="primary-button" type="submit">ACCEDI</button></form>
-        <p id="adminError" class="error"></p>
-      </div>
-      <div id="adminPanel" class="hidden">
-        <p class="notice">Per ogni giornata scegli un solo contenuto obbligatorio: frase, audio, video oppure link YouTube/SoundCloud. Puoi sostituirlo in qualsiasi momento.</p>
-        <label for="daySelect">Giornata</label><select id="daySelect"></select>
-        <label for="contentType">Tipo di contenuto</label>
-        <select id="contentType"><option value="quote">Frase del giorno</option><option value="audio">Audio del giorno</option><option value="video">Video del giorno</option><option value="link">Link YouTube / SoundCloud</option></select>
-        <div id="quoteFields"><label for="quoteText">Testo della frase</label><textarea id="quoteText" rows="4" placeholder="Scrivi qui la frase…"></textarea><label for="quoteAuthor">Autore (facoltativo)</label><input id="quoteAuthor" placeholder="Autore"></div>
-        <div id="mediaFields" class="hidden"><label id="mediaLabel" for="mediaFile">Carica file audio o video</label><input id="mediaFile" type="file" accept="audio/*"><p class="hint">Il file viene salvato in questo browser. Per renderlo disponibile anche su altri dispositivi serve collegare un archivio cloud.</p><input id="mediaTitle" placeholder="Titolo del contenuto"></div>
-        <div id="linkFields" class="hidden"><label for="linkUrl">Link del video o del brano</label><input id="linkUrl" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=… oppure https://soundcloud.com/…"><p class="hint">Incolla il link normale di YouTube (anche youtu.be e Shorts) o di SoundCloud. Il contenuto viene mostrato con il lettore ufficiale: non serve caricare file. Funziona solo con il sito online (https), non aprendo i file dal computer.</p><input id="linkTitle" placeholder="Titolo del contenuto"></div>
-        <div class="admin-actions"><button id="saveDay" class="primary-button">SALVA TAPPA</button><button id="deleteDay" class="secondary-button">RIMUOVI CONTENUTO</button></div>
-        <p id="saveStatus" class="status"></p>
-        <div class="divider"></div>
-        <label for="newAdminPassword">Cambia password amministratore</label>
-        <input id="newAdminPassword" type="password" placeholder="Nuova password (almeno 8 caratteri)">
-        <button id="changeAdminPassword" class="secondary-button">AGGIORNA PASSWORD</button>
-        <button id="adminLogout" class="text-button">ESCI DALL’AMMINISTRAZIONE</button>
-      </div>
-    </div>
-  </div>
   <script src="./app.js"></script>
 </body>
 </html>

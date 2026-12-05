@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cifra video · Tommaso Bossini</title>
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#08090b;color:#f4f5f7;font:15px/1.6 system-ui,-apple-system,Segoe UI,sans-serif;display:grid;place-items:center;min-height:100vh;padding:20px}
+.card{width:min(100%,520px);border:1px solid rgba(255,255,255,.15);border-radius:22px;background:#15171c;padding:28px}
+h1{font-size:22px;margin:0 0 6px}
+p{color:#a1a5ae;font-size:13px;margin:8px 0}
+label{display:block;font-size:12px;font-weight:700;color:#c5c8ce;margin-top:18px}
+input{width:100%;box-sizing:border-box;margin-top:7px;padding:13px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:#0e1013;color:#f4f5f7;font-size:14px}
+button{margin-top:22px;width:100%;padding:15px;border:0;border-radius:14px;background:linear-gradient(135deg,#f4f5f7,#b9bdc5);color:#101114;font-weight:800;letter-spacing:1px;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+#msg{min-height:20px;margin-top:14px;font-size:13px}
+.ok{color:#9fd8a8}.err{color:#ff8585}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Cifra il video</h1>
+  <p>Funziona interamente sul tuo computer: il video e la password non vengono inviati a nessuno. Il file prodotto, <b>video.enc</b>, va caricato su GitHub accanto a index.html.</p>
+  <label for="file">Video (meglio .mp4 H.264, sotto i 25 MB)</label>
+  <input id="file" type="file" accept="video/*">
+  <label for="pw">Password</label>
+  <input id="pw" type="text" autocomplete="off" spellcheck="false" placeholder="Almeno 12 caratteri, difficile da indovinare">
+  <button id="go">CIFRA E SCARICA video.enc</button>
+  <div id="msg" role="status"></div>
+</div>
+<script>
+// Deve coincidere con app.js
+const PBKDF2_ITERATIONS = 600000;
+const MAGIC = new Uint8Array([0x42, 0x45, 0x4b, 0x31]); // "BEK1"
+const $ = (id) => document.getElementById(id);
+const normPw = (s) => s.normalize("NFC").trim();
+
+$("go").addEventListener("click", async () => {
+  const msg = $("msg");
+  const file = $("file").files[0];
+  const pw = normPw($("pw").value);
+  msg.className = "";
+  if (!window.crypto || !crypto.subtle) { msg.className = "err"; msg.textContent = "Apri questa pagina con Chrome, Edge o Safari aggiornati (da un indirizzo localhost o https)."; return; }
+  if (!file) { msg.className = "err"; msg.textContent = "Scegli prima il video."; return; }
+  if (pw.length < 12) { msg.className = "err"; msg.textContent = "La password deve avere almeno 12 caratteri: il file cifrato sarà pubblico, quindi una password debole si può indovinare."; return; }
+  $("go").disabled = true;
+  try {
+    msg.textContent = "Cifratura in corso… può richiedere qualche secondo.";
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: PBKDF2_ITERATIONS, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
+    const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, await file.arrayBuffer()));
+    const out = new Uint8Array(32 + cipher.length);
+    out.set(MAGIC, 0); out.set(salt, 4); out.set(iv, 20); out.set(cipher, 32);
+    const url = URL.createObjectURL(new Blob([out], { type: "application/octet-stream" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = "video.enc";
+    document.body.appendChild(a); a.click(); a.remove();
+    msg.className = "ok";
+    msg.textContent = `Fatto: video.enc (${(out.length / 1048576).toFixed(1)} MB). Caricalo su GitHub e conserva la password.`;
+  } catch (e) {
+    msg.className = "err";
+    msg.textContent = "Errore durante la cifratura: " + (e && e.message ? e.message : e);
+  } finally {
+    $("go").disabled = false;
+  }
+});
+</script>
+</body>
+</html>

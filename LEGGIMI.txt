@@ -1,37 +1,32 @@
-# BOSSINI’S EMERGENCY KIT — versione italiana
+# TOMMASO BOSSINI — video messaggio
 
-## Contenuto
-- Interfaccia in italiano, ottimizzata per smartphone.
-- Modello 3D GLB già inserito in `bossini.glb`, ruotabile con mouse e touchscreen.
-- Percorso di 30 tappe dal 24 dicembre 2026 al 22 gennaio 2027 (fuso orario Italia).
-- Per ogni giornata si sceglie un solo contenuto: frase, audio oppure video.
-- Pannello di amministrazione con password modificabile.
-- Audio/video salvati in IndexedDB del browser.
+## Cosa contiene
+- Pagina iniziale con il modello 3D (bossini.glb) e il pulsante "Guardi il messaggio".
+- Richiesta password; se è corretta si apre la pagina con il video.
+- Nessun pannello di amministrazione.
 
-## Password iniziali demo
-- Codice di accesso: `TOMMASO-2026`
-- Password amministratore: `BossiniAdmin2026!`
+## File da caricare nella root del repository GitHub (branch main)
+index.html, style.css, app.js, bossini.glb e video.enc.
+NON caricare cifra-video.html: serve solo a te, sul tuo computer.
 
-Cambiale in `app.js` prima di utilizzare la demo.
+## Come inserire il video (senza base64)
+1. Prepara il video in .mp4 (H.264 + AAC), possibilmente sotto i 25 MB.
+   Con ffmpeg: ffmpeg -i originale.mov -vf scale=-2:720 -c:v libx264 -crf 26 -preset slow -c:a aac -b:a 128k -movflags +faststart video.mp4
+   (in alternativa HandBrake, con preset "Fast 720p30").
+2. Apri cifra-video.html sul tuo computer (doppio clic), scegli il video, scrivi la password e premi il pulsante: scarica video.enc.
+3. Carica video.enc su GitHub nella root, insieme agli altri file.
+4. Prova il sito da https://zontiniguido-cmd.github.io/Bossini/ con la password scelta.
 
-## Avvio
-Apri `index.html` con un server locale (consigliato VS Code + Live Server) oppure carica tutti i file nella root di un repository GitHub e attiva GitHub Pages.
+## Perché non base64
+Il base64 aumenta il peso del video di circa un terzo, va dentro un file di codice che il telefono deve scaricare e analizzare prima di mostrare qualsiasi cosa, e non protegge nulla: chiunque apra il codice sorgente vedrebbe il video.
+Il file cifrato invece è davvero protetto: senza la password non si può vedere. La password non è scritta in nessun file del sito.
 
-## Attenzione: limiti della versione statica
-Questa è una demo front-end. Le password sono nel JavaScript pubblico e NON costituiscono una protezione reale. I contenuti e i file caricati sono salvati nel browser usato per l'amministrazione: non vengono sincronizzati con il telefono del destinatario e possono andare persi cancellando i dati del browser.
+## Sicurezza: cosa sapere
+- Usa una password lunga (almeno 12 caratteri) e non indovinabile: il file video.enc è pubblico, e chi lo scarica può provare a indovinare la password al computer.
+- Se perdi la password devi rifare il file con cifra-video.html: non si può recuperare.
+- Per cambiare password o video basta rifare video.enc e ricaricarlo.
+- Il sito deve essere aperto da https (GitHub Pages va bene) o da localhost. Aprendo index.html con doppio clic la decifratura può non funzionare.
+- Con un video molto pesante (oltre 60-80 MB) alcuni telefoni possono andare in difficoltà: meglio rimanere sui 20-25 MB. Il caricamento dal browser di GitHub accetta file fino a 25 MB.
 
-Prima di condividere il link con Tommaso occorre collegare un backend (ad esempio Supabase) per:
-1. autenticazione sicura del destinatario e dell'amministratore;
-2. salvataggio condiviso delle 30 tappe;
-3. archivio cloud per audio e video;
-4. regole server-side che impediscano di leggere le tappe non ancora sbloccate.
-
-Non inserire password reali o segreti nel repository GitHub.
-
-
-## Correzione caricamento 3D
-Questa revisione usa il CDN ufficiale Google di model-viewer versione 4.4.0, forza il precaricamento e mostra la percentuale/il motivo dell’eventuale errore. Il modello è nella stessa cartella principale di `index.html`: `bossini.glb`. Carica tutti i file direttamente nella root del branch `main`, senza creare la cartella `assets`. Il file GLB ottimizzato pesa circa 24.60 MB: attendi il completamento del caricamento su GitHub e verifica maiuscole/minuscole nel percorso.
-
-
-## Nuovo tipo di contenuto: Link YouTube / SoundCloud
-Nell'amministrazione, scegliendo "Link YouTube / SoundCloud", basta incollare il link normale del video o del brano. Viene mostrato con il lettore ufficiale, senza caricare file. Funziona solo con il sito pubblicato (https://), non aprendo index.html dal computer. Se l'autore cancella o rende privato il contenuto, smette di funzionare. Remix e mashup non ufficiali possono essere rimossi da SoundCloud in qualsiasi momento.
+## Nel codice
+In app.js, VIDEO_MIME è "video/mp4". Cambialo in "video/quicktime" solo se carichi un .mov invece di un .mp4 (sconsigliato: meglio convertire in mp4).

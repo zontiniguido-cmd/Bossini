@@ -31,6 +31,22 @@
       <div class="credit">IDEATO E REALIZZATO DA GUIDO ZONTINI</div>
     </section>
 
+    <section id="bust" class="hero hidden">
+      <div class="eyebrow">ULTIMA PROVA</div>
+      <h2 class="bust-question">CHI È LUI?<br><span>(4 lettere)</span></h2>
+      <div class="model-frame">
+        <model-viewer id="bustModel" alt="Busto 3D" auto-rotate auto-rotate-delay="0" rotation-per-second="28deg" shadow-intensity="1" exposure="1" environment-image="neutral" camera-orbit="0deg 82deg auto" field-of-view="28deg" loading="eager" reveal="auto" disable-zoom interaction-prompt="none">
+          <div slot="poster" class="model-loading">Caricamento del busto…</div>
+        </model-viewer>
+        <div id="bustStatus" class="model-status" role="status"></div>
+      </div>
+      <form id="bustForm" class="bust-form">
+        <input id="bustAnswer" type="text" inputmode="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="_ _ _ _" aria-label="Chi è lui? (4 lettere)" required>
+        <button id="bustSubmit" class="primary-button" type="submit">CONFERMA</button>
+      </form>
+      <p id="bustError" class="error" role="alert"></p>
+    </section>
+
     <section id="message" class="hidden">
       <div class="section-head">
         <div><div class="eyebrow">UN MESSAGGIO PER LEI</div><h2>Tommaso Bossini,<br><span>questo video è per Lei.</span></h2></div>

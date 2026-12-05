@@ -22,7 +22,7 @@ button:disabled{opacity:.5;cursor:wait}
 <body>
 <div class="card">
   <h1>Cifra il video</h1>
-  <p>Funziona interamente sul tuo computer: il video e la password non vengono inviati a nessuno. Il file prodotto, <b>video.enc</b>, va caricato su GitHub accanto a index.html.</p>
+  <p>Funziona interamente sul tuo computer: il video e la password non vengono inviati a nessuno. Il file prodotto, <b>video.enc</b>, va caricato su GitHub accanto a index.html. Il video si apre con questa password e poi con la risposta "GOAT" alla schermata del busto.</p>
   <label for="file">Video (meglio .mp4 H.264, sotto i 25 MB)</label>
   <input id="file" type="file" accept="video/*">
   <label for="pw">Password</label>
@@ -31,11 +31,18 @@ button:disabled{opacity:.5;cursor:wait}
   <div id="msg" role="status"></div>
 </div>
 <script>
-// Deve coincidere con app.js
+// Deve coincidere con app.js. La risposta al busto è sempre "goat".
 const PBKDF2_ITERATIONS = 600000;
-const MAGIC = new Uint8Array([0x42, 0x45, 0x4b, 0x31]); // "BEK1"
+const MAGIC = new Uint8Array([0x42, 0x45, 0x4b, 0x32]); // "BEK2"
+const ANSWER = "goat";
 const $ = (id) => document.getElementById(id);
+const textEnc = new TextEncoder();
 const normPw = (s) => s.normalize("NFC").trim();
+
+async function hmac(master, label) {
+  const key = await crypto.subtle.importKey("raw", master, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return new Uint8Array(await crypto.subtle.sign("HMAC", key, textEnc.encode(label)));
+}
 
 $("go").addEventListener("click", async () => {
   const msg = $("msg");
@@ -50,11 +57,14 @@ $("go").addEventListener("click", async () => {
     msg.textContent = "Cifratura in corso… può richiedere qualche secondo.";
     const salt = crypto.getRandomValues(new Uint8Array(16));
     const iv = crypto.getRandomValues(new Uint8Array(12));
-    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
-    const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: PBKDF2_ITERATIONS, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt"]);
+    const base = await crypto.subtle.importKey("raw", textEnc.encode(pw), "PBKDF2", false, ["deriveBits"]);
+    const master = await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: PBKDF2_ITERATIONS, hash: "SHA-256" }, base, 256);
+    const check = await hmac(master, "BEK2-check");
+    const keyBytes = await hmac(master, "BEK2-data|" + ANSWER);
+    const key = await crypto.subtle.importKey("raw", keyBytes, "AES-GCM", false, ["encrypt"]);
     const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, await file.arrayBuffer()));
-    const out = new Uint8Array(32 + cipher.length);
-    out.set(MAGIC, 0); out.set(salt, 4); out.set(iv, 20); out.set(cipher, 32);
+    const out = new Uint8Array(64 + cipher.length);
+    out.set(MAGIC, 0); out.set(salt, 4); out.set(check, 20); out.set(iv, 52); out.set(cipher, 64);
     const url = URL.createObjectURL(new Blob([out], { type: "application/octet-stream" }));
     const a = document.createElement("a");
     a.href = url; a.download = "video.enc";

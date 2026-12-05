@@ -11,3 +11,12 @@
 .video-card video{display:block;width:100%;max-height:78vh;border-radius:14px;background:#000}
 .modal-card .status{min-height:18px;color:#aeb3bd!important;margin:0}
 .primary-button:disabled{opacity:.55;cursor:wait}
+
+/* Schermata "Chi è lui?" */
+.bust-question{font:800 clamp(30px,7vw,56px)/1.05 Manrope,sans-serif;letter-spacing:-1.5px;margin:20px 0 4px}
+.bust-question span{color:#aeb3bd;font-size:.5em;letter-spacing:1px}
+.bust-form{display:grid;gap:12px;max-width:340px;margin:8px auto 0}
+.bust-form input{width:100%;background:#101216;border:1px solid var(--line);border-radius:14px;color:#f5f5f6;padding:16px;font:700 22px 'DM Sans',sans-serif;letter-spacing:8px;text-align:center;outline:none}
+.bust-form input:focus{border-color:#aeb4c0}
+.bust-form input::placeholder{color:#555b65}
+#bust .error{margin-top:14px}

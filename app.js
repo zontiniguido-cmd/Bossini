@@ -1,17 +1,22 @@
 // TOMMASO BOSSINI — video messaggio protetto da password
 //
+// Percorso: password -> busto "Chi è lui?" (risposta: goat) -> video.
 // Il video NON è nel codice e la password NON è scritta da nessuna parte:
-// il file "video.enc" è cifrato (AES-256-GCM) con la password e viene
-// decifrato solo nel browser di chi la conosce. Per creare "video.enc"
-// usa lo strumento "cifra-video.html" (vedi LEGGIMI.txt).
+// "video.enc" è cifrato (AES-256-GCM) e si apre solo con la password giusta
+// più la risposta al busto. Per crearlo usa "cifra-video.html" (vedi LEGGIMI.txt).
 
 const VIDEO_FILE = "./video.enc";
-const VIDEO_MIME = "video/mp4";        // cambia in "video/quicktime" solo se il file originale è un .mov
-const PBKDF2_ITERATIONS = 600000;      // deve coincidere con cifra-video.html
-const MAGIC = [0x42, 0x45, 0x4b, 0x31]; // "BEK1"
+const BUST_FILE = "./busto.glb";
+const VIDEO_MIME = "video/mp4";         // "video/quicktime" solo se il file originale è un .mov
+const PBKDF2_ITERATIONS = 600000;       // deve coincidere con cifra-video.html
+const MAGIC = [0x42, 0x45, 0x4b, 0x32]; // "BEK2"
+const HEADER = 4 + 16 + 32 + 12;        // magic + salt + controllo password + iv
 
 const $ = (id) => document.getElementById(id);
+const textEnc = new TextEncoder();
 const normPw = (s) => s.normalize("NFC").trim();
+// "GOAT", "goat", "Goat", "G.O.A.T." ... diventano tutte "goat"
+const normAnswer = (s) => s.normalize("NFD").toLowerCase().replace(/[^a-z]/g, "");
 
 function openModal(id) { $(id).classList.remove("hidden"); }
 function closeModal(id) { $(id).classList.add("hidden"); }
@@ -55,31 +60,53 @@ function startDownload() {
   return downloadPromise;
 }
 
-// ---------- Decifratura ----------
-async function decryptVideo(data, password) {
-  if (data.length < 33 || MAGIC.some((v, i) => data[i] !== v)) throw new Error("format");
+// ---------- Cifratura ----------
+async function deriveMaster(password, salt) {
+  const base = await crypto.subtle.importKey("raw", textEnc.encode(normPw(password)), "PBKDF2", false, ["deriveBits"]);
+  return crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: PBKDF2_ITERATIONS, hash: "SHA-256" }, base, 256);
+}
+async function hmac(master, label) {
+  const key = await crypto.subtle.importKey("raw", master, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return new Uint8Array(await crypto.subtle.sign("HMAC", key, textEnc.encode(label)));
+}
+function sameBytes(a, b) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+  return diff === 0;
+}
+
+// Passo 1: controlla la password. Restituisce la chiave "master" da usare al passo 2.
+async function checkPassword(data, password) {
+  if (data.length < HEADER + 16 || MAGIC.some((v, i) => data[i] !== v)) throw new Error("format");
   const salt = data.slice(4, 20);
-  const iv = data.slice(20, 32);
-  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(normPw(password)), "PBKDF2", false, ["deriveKey"]);
-  const key = await crypto.subtle.deriveKey(
-    { name: "PBKDF2", salt, iterations: PBKDF2_ITERATIONS, hash: "SHA-256" },
-    base,
-    { name: "AES-GCM", length: 256 },
-    false,
-    ["decrypt"]
-  );
+  const master = await deriveMaster(password, salt);
+  const check = await hmac(master, "BEK2-check");
+  if (!sameBytes(check, data.slice(20, 52))) throw new Error("password");
+  return master;
+}
+
+// Passo 2: con la risposta al busto decifra il video.
+async function decryptVideo(data, master, answer) {
+  const keyBytes = await hmac(master, "BEK2-data|" + normAnswer(answer));
+  const key = await crypto.subtle.importKey("raw", keyBytes, "AES-GCM", false, ["decrypt"]);
+  const iv = data.slice(52, 64);
   try {
-    return await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, data.subarray(32));
+    return await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, data.subarray(HEADER));
   } catch (e) {
-    throw new Error("password");
+    throw new Error("answer");
   }
 }
 
 // ---------- Interfaccia ----------
+let session = null; // { data, master } dopo la password corretta
+const bustModel = $("bustModel");
+
 $("enterButton").addEventListener("click", () => {
   $("accessError").textContent = "";
   openModal("accessModal");
   $("accessCode").focus();
+  if (bustModel && !bustModel.getAttribute("src")) bustModel.setAttribute("src", BUST_FILE);
   startDownload().then(() => { $("accessStatus").textContent = ""; }).catch(() => {});
 });
 
@@ -97,16 +124,15 @@ $("accessForm").addEventListener("submit", async (e) => {
   try {
     const data = await startDownload();
     status.textContent = "Controllo della password…";
-    const plain = await decryptVideo(data, $("accessCode").value);
-    const url = URL.createObjectURL(new Blob([plain], { type: VIDEO_MIME }));
-    $("messageVideo").src = url;
+    const master = await checkPassword(data, $("accessCode").value);
+    session = { data, master };
     $("accessCode").value = "";
     status.textContent = "";
-    downloadPromise = null;
     closeModal("accessModal");
     $("intro").classList.add("hidden");
-    $("message").classList.remove("hidden");
+    $("bust").classList.remove("hidden");
     window.scrollTo({ top: 0 });
+    setTimeout(() => $("bustAnswer").focus({ preventScroll: true }), 300);
   } catch (error) {
     status.textContent = "";
     const m = error && error.message;
@@ -114,6 +140,33 @@ $("accessForm").addEventListener("submit", async (e) => {
     else if (m === "missing") err.textContent = "Il video non è ancora disponibile. Riprovi più tardi.";
     else if (m === "format") err.textContent = "Il file del video non è valido.";
     else err.textContent = "Impossibile scaricare il video. Controlli la connessione e riprovi.";
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$("bustForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!session) return;
+  const err = $("bustError");
+  const btn = $("bustSubmit");
+  err.textContent = "";
+  if (normAnswer($("bustAnswer").value).length !== 4) {
+    err.textContent = "Sono 4 lettere. Riprovi!";
+    return;
+  }
+  btn.disabled = true;
+  try {
+    const plain = await decryptVideo(session.data, session.master, $("bustAnswer").value);
+    const url = URL.createObjectURL(new Blob([plain], { type: VIDEO_MIME }));
+    $("messageVideo").src = url;
+    session = null;
+    downloadPromise = null;
+    $("bust").classList.add("hidden");
+    $("message").classList.remove("hidden");
+    window.scrollTo({ top: 0 });
+  } catch (error) {
+    err.textContent = "Non è lui. Riprovi!";
   } finally {
     btn.disabled = false;
   }
@@ -143,4 +196,14 @@ if (bossiniModel && modelStatus) {
       modelStatus.classList.add("error");
     }
   }, 8000);
+}
+
+const bustStatus = document.getElementById("bustStatus");
+if (bustModel && bustStatus) {
+  bustModel.addEventListener("load", () => { bustStatus.textContent = ""; });
+  bustModel.addEventListener("error", (event) => {
+    bustStatus.textContent = `Impossibile caricare il busto 3D (${event.detail?.type || "errore"}). Controlli che busto.glb sia nel repository.`;
+    bustStatus.classList.add("error");
+    console.error("Errore busto 3D:", event.detail);
+  });
 }

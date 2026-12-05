@@ -2,11 +2,13 @@
 
 ## Cosa contiene
 - Pagina iniziale con il modello 3D (bossini.glb) e il pulsante "Guardi il messaggio".
-- Richiesta password; se è corretta si apre la pagina con il video.
+- Richiesta password; se è corretta compare il busto 3D che gira sempre, con la scritta "CHI È LUI? (4 lettere)" e un campo di risposta.
+- La risposta è GOAT. Sono accettati goat, GOAT, Goat e simili (anche "G.O.A.T."): maiuscole, minuscole e punti non contano.
+- Con la risposta giusta compare il video.
 - Nessun pannello di amministrazione.
 
 ## File da caricare nella root del repository GitHub (branch main)
-index.html, style.css, app.js, bossini.glb e video.enc.
+index.html, style.css, app.js, bossini.glb, busto.glb e video.enc.
 NON caricare cifra-video.html: serve solo a te, sul tuo computer.
 
 ## Come inserire il video (senza base64)
@@ -22,6 +24,7 @@ Il base64 aumenta il peso del video di circa un terzo, va dentro un file di codi
 Il file cifrato invece è davvero protetto: senza la password non si può vedere. La password non è scritta in nessun file del sito.
 
 ## Sicurezza: cosa sapere
+- La vera protezione è la password. La risposta GOAT è un gioco: chi indovina "goat" la supera, ma deve comunque conoscere la password per arrivarci.
 - Usa una password lunga (almeno 12 caratteri) e non indovinabile: il file video.enc è pubblico, e chi lo scarica può provare a indovinare la password al computer.
 - Se perdi la password devi rifare il file con cifra-video.html: non si può recuperare.
 - Per cambiare password o video basta rifare video.enc e ricaricarlo.
